@@ -40,6 +40,14 @@
       });
     })();
   </script>
+  <!-- LCP: the fonts are only discovered once font-family-crex.css has loaded, so the first paint used a fallback
+       font. Angular 9 re-creates the server-rendered DOM at boot, and the re-created headings, now in the wider web
+       font, counted as new, larger LCP candidates seconds later (match page h1, series headings). Fetching them
+       with the CSS lets the first paint use them. Small files (7-9 KB each); crossorigin is required for fonts. -->
+  <link rel="preload" href="/assets/fonts/Diatype/Diatype-Regular.woff2" as="font" type="font/woff2" crossorigin="">
+  <link rel="preload" href="/assets/fonts/Diatype/Diatype-Medium.woff2" as="font" type="font/woff2" crossorigin="">
+  <link rel="preload" href="/assets/fonts/Diatype/Diatype-Bold.woff2" as="font" type="font/woff2" crossorigin="">
+  <link rel="preload" href="/assets/fonts/Rajdhani/Rajdhani-Bold.woff2" as="font" type="font/woff2" crossorigin="">
   <link rel="preload" href="/styles/font-family-crex.css" as="style" onload="this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="/styles/font-family-crex.css"></noscript>
   <meta name="robots" content="index, follow, max-image-preview:large">
@@ -76,26 +84,4 @@
           setTimeout(doLoad, 0);
         }
       }
-      var opts = { once: true, passive: true };
-      document.addEventListener('scroll',     loadFacebookPixel, opts);
-      document.addEventListener('pointerup',  loadFacebookPixel, opts);
-      document.addEventListener('touchend',   loadFacebookPixel, opts);
-      // Fallback: load on idle after 5 s even if the user never interacts.
-      if ('requestIdleCallback' in window) {
-        requestIdleCallback(loadFacebookPixel, { timeout: 5000 });
-      } else {
-        setTimeout(loadFacebookPixel, 4500);
-      }
-    })();
-  </script>
-  <noscript>
-    <img height="1" width="1" style="display:none" 
-        src="https://www.facebook.com/tr?id=981772646548680&ev=PageView&noscript=1" alt="Facebook Pixel"/>
-  </noscript>
-  <!-- End Facebook Pixel Code -->
-  <!-- <script>
-    if (window.innerWidth >= 1024) {
-      // Load Swiper CSS
-      var link = document.createElement('link');
-      link.rel = 'stylesheet';
-      l
+   
