@@ -19,8 +19,8 @@
   <meta http-equiv="Cache-Control" content="no-cache">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <link rel="preload" href="crex-web-styles.2c25c900ca525feb526b.css" as="style" onload="this.rel='stylesheet'">
-  <noscript><link rel="stylesheet" href="crex-web-styles.2c25c900ca525feb526b.css"></noscript>
+  <link rel="preload" href="crex-web-styles.4f8e2dd194c579a99b0d.css" as="style" onload="this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="crex-web-styles.4f8e2dd194c579a99b0d.css"></noscript>
   <link rel="preload" href="crex-web-bootstrap-css-module.777d16aca80e9c22d8d0.css" as="style" onload="this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="crex-web-bootstrap-css-module.777d16aca80e9c22d8d0.css"></noscript>
   <script>
@@ -47,6 +47,15 @@
   <link rel="preload" href="/styles/font-family-crex.css" as="style" onload="this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="/styles/font-family-crex.css"></noscript>
   <meta name="robots" content="index, follow, max-image-preview:large">
+  <script>
+    // Runs fn just after the next paint: rAF fires before the paint and the timeout inside it after. A tap
+    // that triggers a loader below therefore paints first (INP). setTimeout(0) / scheduler.yield() alone can
+    // still run before the paint. A hidden tab gets no rAF, so it uses a plain timer there.
+    window.__crexAfterPaint = function (fn) {
+      if (document.hidden || typeof requestAnimationFrame !== 'function') { setTimeout(fn, 0); return; }
+      requestAnimationFrame(function () { setTimeout(fn, 0); });
+    };
+  </script>
   <!-- Facebook Pixel Code -->
   <!-- Deferred: loads only after the browser has painted the first interaction
        frame (scroll OR pointer/touch). scheduler.yield() / setTimeout(0) ensures
@@ -68,23 +77,9 @@
           t.src=v;s=b.getElementsByTagName(e)[0];
           s.parentNode.insertBefore(t,s)}(window,document,'script',
           'https://connect.facebook.net/en_US/fbevents.js');
+          // INP: automatic events (autoConfig) add a document click handler that walks the DOM on every tap
+          // (~80ms on a mid-range phone). PageView/ViewContent below are explicit and unaffected.
+          fbq('set', 'autoConfig', false, '981772646548680');
           fbq('init', '981772646548680');
           fbq('track', 'PageView');
           fbq('track', 'ViewContent');
-        }
-        // Yield to let the browser paint the current interaction first,
-        // then inject the script in the next idle slot.
-        if (typeof scheduler !== 'undefined' && scheduler.yield) {
-          scheduler.yield().then(doLoad).catch(function() { setTimeout(doLoad, 0); });
-        } else {
-          setTimeout(doLoad, 0);
-        }
-      }
-      var opts = { once: true, passive: true };
-      document.addEventListener('scroll',     loadFacebookPixel, opts);
-      document.addEventListener('pointerup',  loadFacebookPixel, opts);
-      document.addEventListener('touchend',   loadFacebookPixel, opts);
-      // Fallback: load on idle after 5 s even if the user never interacts.
-      if ('requestIdleCallback' in window) {
-        requestIdleCallback(loadFacebookPixel, { timeout: 5000 });
-      } else 
